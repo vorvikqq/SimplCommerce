@@ -17,6 +17,7 @@ namespace SimplCommerce.Module.TelegramNotifications
             services.AddTransient<ITelegramNotificationService, TelegramNotificationService>();
             services.AddTransient<INotificationHandler<AfterOrderCreated>, OrderCreatedTelegramHandler>();
             services.AddTransient<INotificationHandler<OrderChanged>, OrderChangedTelegramHandler>();
+            services.AddHostedService<TelegramPollingService>();
 
             GlobalConfiguration.RegisterAngularModule("simplAdmin.telegramNotifications");
         }

@@ -1,7 +1,9 @@
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SimplCommerce.Module.Core.Services;
+using SimplCommerce.Infrastructure.Data;
+using SimplCommerce.Module.Core.Models;
 using SimplCommerce.Module.TelegramNotifications.Areas.TelegramNotifications.ViewModels;
 
 namespace SimplCommerce.Module.TelegramNotifications.Areas.TelegramNotifications.Controllers
@@ -11,17 +13,20 @@ namespace SimplCommerce.Module.TelegramNotifications.Areas.TelegramNotifications
     [Route("api/telegram/settings")]
     public class TelegramSettingsApiController : Controller
     {
-        private readonly ISettingService _settingService;
+        private readonly IRepositoryWithTypedId<AppSetting, string> _appSettingRepository;
 
-        public TelegramSettingsApiController(ISettingService settingService)
+        public TelegramSettingsApiController(IRepositoryWithTypedId<AppSetting, string> appSettingRepository)
         {
-            _settingService = settingService;
+            _appSettingRepository = appSettingRepository;
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get()
+        public IActionResult Get()
         {
-            var token = await _settingService.GetSettingValueAsync("TelegramBotToken");
+            var token = _appSettingRepository.Query()
+                .Where(x => x.Id == "TelegramBotToken")
+                .Select(x => x.Value)
+                .FirstOrDefault();
             return Ok(new TelegramSettingsForm { BotToken = token });
         }
 
@@ -33,7 +38,21 @@ namespace SimplCommerce.Module.TelegramNotifications.Areas.TelegramNotifications
                 return BadRequest(ModelState);
             }
 
-            await _settingService.UpdateSettingAsync("TelegramBotToken", model.BotToken);
+            var setting = _appSettingRepository.Query().FirstOrDefault(x => x.Id == "TelegramBotToken");
+            if (setting != null)
+            {
+                setting.Value = model.BotToken;
+            }
+            else
+            {
+                _appSettingRepository.Add(new AppSetting("TelegramBotToken")
+                {
+                    Value = model.BotToken,
+                    Module = "TelegramNotifications"
+                });
+            }
+
+            await _appSettingRepository.SaveChangesAsync();
             return Accepted();
         }
     }
