@@ -183,5 +183,10 @@
     "id": "SimplCommerce.Module.WishList",
     "isBundledWithHost": true,
     "version": "1.0.0"
+  },
+  {
+    "id": "SimplCommerce.Module.TelegramNotifications",
+    "isBundledWithHost": true,
+    "version": "1.0.0"
   }
 ]

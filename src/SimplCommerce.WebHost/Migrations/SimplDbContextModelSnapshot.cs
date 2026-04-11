@@ -1353,6 +1353,13 @@ namespace SimplCommerce.WebHost.Migrations
                             IsVisibleInCommonSettingPage = true,
                             Module = "Tax",
                             Value = "1"
+                        },
+                        new
+                        {
+                            Id = "TelegramBotToken",
+                            IsVisibleInCommonSettingPage = false,
+                            Module = "TelegramNotifications",
+                            Value = ""
                         });
                 });
 
@@ -3457,6 +3464,28 @@ namespace SimplCommerce.WebHost.Migrations
                     b.HasIndex("TaxClassId");
 
                     b.ToTable("Tax_TaxRate", (string)null);
+                });
+
+            modelBuilder.Entity("SimplCommerce.Module.TelegramNotifications.Models.TelegramUserLink", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("TelegramChatId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("TelegramNotifications_UserLink", (string)null);
                 });
 
             modelBuilder.Entity("SimplCommerce.Module.WishList.Models.WishList", b =>
