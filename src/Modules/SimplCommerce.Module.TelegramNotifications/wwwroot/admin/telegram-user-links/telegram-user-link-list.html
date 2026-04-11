@@ -1,0 +1,52 @@
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h2>Telegram User Links</h2>
+    </div>
+    <div class="panel-body">
+
+        <h4>Add New Link</h4>
+        <form class="form-inline" ng-submit="vm.add()">
+            <div class="form-group">
+                <label>User ID</label>
+                <input type="number" ng-model="vm.newLink.userId" class="form-control" placeholder="User ID" required />
+            </div>
+            <div class="form-group">
+                <label>Telegram Chat ID</label>
+                <input type="text" ng-model="vm.newLink.telegramChatId" class="form-control" placeholder="Chat ID" required />
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <span class="glyphicon glyphicon-plus"></span> Add
+            </button>
+        </form>
+
+        <hr />
+
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Telegram Chat ID</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="link in vm.links">
+                    <td>{{link.userId}}</td>
+                    <td>{{link.userName}}</td>
+                    <td>{{link.userEmail}}</td>
+                    <td>{{link.telegramChatId}}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" ng-click="vm.remove(link.userId)">
+                            <span class="glyphicon glyphicon-trash"></span> Remove
+                        </button>
+                    </td>
+                </tr>
+                <tr ng-if="vm.links.length === 0">
+                    <td colspan="5" class="text-center">No user links found</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

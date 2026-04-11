@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimplCommerce.Infrastructure.Data;
+using SimplCommerce.Module.Core.Models;
 using SimplCommerce.Module.TelegramNotifications.Areas.TelegramNotifications.ViewModels;
 using SimplCommerce.Module.TelegramNotifications.Models;
 
@@ -14,17 +15,31 @@ namespace SimplCommerce.Module.TelegramNotifications.Areas.TelegramNotifications
     public class TelegramUserLinkApiController : Controller
     {
         private readonly IRepository<TelegramUserLink> _linkRepository;
+        private readonly IRepositoryWithTypedId<User, long> _userRepository;
 
-        public TelegramUserLinkApiController(IRepository<TelegramUserLink> linkRepository)
+        public TelegramUserLinkApiController(
+            IRepository<TelegramUserLink> linkRepository,
+            IRepositoryWithTypedId<User, long> userRepository)
         {
             _linkRepository = linkRepository;
+            _userRepository = userRepository;
         }
 
         [HttpGet]
         public IActionResult GetAll()
         {
             var links = _linkRepository.Query()
-                .Select(x => new { x.Id, x.UserId, x.TelegramChatId })
+                .Join(_userRepository.Query(),
+                    link => link.UserId,
+                    user => user.Id,
+                    (link, user) => new
+                    {
+                        link.Id,
+                        link.UserId,
+                        link.TelegramChatId,
+                        UserName = user.FullName,
+                        UserEmail = user.Email
+                    })
                 .ToList();
             return Ok(links);
         }

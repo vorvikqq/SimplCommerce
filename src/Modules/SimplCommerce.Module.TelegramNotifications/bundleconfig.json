@@ -1,0 +1,17 @@
+[
+  {
+    "outputFileName": "wwwroot/admin/telegramnotifications.min.js",
+    "inputFiles": [
+      "wwwroot/admin/telegramNotifications.module.js",
+      "wwwroot/admin/telegram-settings/telegram-settings-service.js",
+      "wwwroot/admin/telegram-settings/telegram-settings-form.js",
+      "wwwroot/admin/telegram-user-links/telegram-user-link-service.js",
+      "wwwroot/admin/telegram-user-links/telegram-user-link-list.js"
+    ],
+    "minify": {
+      "enabled": true,
+      "renameLocals": true
+    },
+    "sourceMap": false
+  }
+]

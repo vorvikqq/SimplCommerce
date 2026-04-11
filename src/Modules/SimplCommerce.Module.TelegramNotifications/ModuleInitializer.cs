@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using SimplCommerce.Infrastructure;
 using SimplCommerce.Infrastructure.Modules;
 using SimplCommerce.Module.Orders.Events;
 using SimplCommerce.Module.TelegramNotifications.Events;
@@ -16,6 +17,8 @@ namespace SimplCommerce.Module.TelegramNotifications
             services.AddTransient<ITelegramNotificationService, TelegramNotificationService>();
             services.AddTransient<INotificationHandler<AfterOrderCreated>, OrderCreatedTelegramHandler>();
             services.AddTransient<INotificationHandler<OrderChanged>, OrderChangedTelegramHandler>();
+
+            GlobalConfiguration.RegisterAngularModule("simplAdmin.telegramNotifications");
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
