@@ -50,7 +50,10 @@ namespace SimplCommerce.WebHost.Extensions
                     module.Assembly = Assembly.Load(new AssemblyName(module.Id));
                 }
 
-                GlobalConfiguration.Modules.Add(module);
+                if (!GlobalConfiguration.Modules.Any(m => m.Id == module.Id))
+                {
+                    GlobalConfiguration.Modules.Add(module);
+                }
             }
 
             return services;
