@@ -140,6 +140,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimplCommerce.Module.Produc
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimplCommerce.Module.TelegramNotifications", "src\Modules\SimplCommerce.Module.TelegramNotifications\SimplCommerce.Module.TelegramNotifications.csproj", "{EBCA2AC5-3F1F-45D7-8A0F-21FF73190B6B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimplCommerce.Module.TelegramNotifications.Tests", "test\SimplCommerce.Module.TelegramNotifications.Tests\SimplCommerce.Module.TelegramNotifications.Tests.csproj", "{87599727-04B3-4A6F-BA71-4115AB012C22}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -750,6 +752,18 @@ Global
 		{EBCA2AC5-3F1F-45D7-8A0F-21FF73190B6B}.Release|x64.Build.0 = Release|Any CPU
 		{EBCA2AC5-3F1F-45D7-8A0F-21FF73190B6B}.Release|x86.ActiveCfg = Release|Any CPU
 		{EBCA2AC5-3F1F-45D7-8A0F-21FF73190B6B}.Release|x86.Build.0 = Release|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Debug|x64.Build.0 = Debug|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Debug|x86.Build.0 = Debug|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Release|x64.ActiveCfg = Release|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Release|x64.Build.0 = Release|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Release|x86.ActiveCfg = Release|Any CPU
+		{87599727-04B3-4A6F-BA71-4115AB012C22}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -808,6 +822,7 @@ Global
 		{EEC02E89-E89A-4871-8C3E-4BABA1E56CA7} = {D9FD9ABA-AE5E-4427-AA6B-6285BE2E212D}
 		{16BB6B44-3300-4C22-A37B-D9CD7A4EA300} = {D9FD9ABA-AE5E-4427-AA6B-6285BE2E212D}
 		{EBCA2AC5-3F1F-45D7-8A0F-21FF73190B6B} = {7EFA2FA7-32DD-4047-B021-50E77A83D714}
+		{87599727-04B3-4A6F-BA71-4115AB012C22} = {D9FD9ABA-AE5E-4427-AA6B-6285BE2E212D}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B9D0D8F0-1AB9-44DD-839F-ED8CEE7DDB10}
