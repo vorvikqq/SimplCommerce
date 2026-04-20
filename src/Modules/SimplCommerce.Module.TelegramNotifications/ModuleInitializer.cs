@@ -14,6 +14,8 @@ namespace SimplCommerce.Module.TelegramNotifications
     {
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddMemoryCache();
+            services.AddHttpClient("TelegramBot");
             services.AddTransient<ITelegramNotificationService, TelegramNotificationService>();
             services.AddTransient<INotificationHandler<AfterOrderCreated>, OrderCreatedTelegramHandler>();
             services.AddTransient<INotificationHandler<OrderChanged>, OrderChangedTelegramHandler>();
