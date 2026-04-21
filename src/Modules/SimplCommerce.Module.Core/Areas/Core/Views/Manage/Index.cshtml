@@ -61,6 +61,110 @@
                 </div>
             </div>
         </div>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Telegram сповіщення</div>
+                    <div class="card-body">
+                        <!-- Стан: завантаження -->
+                        <div id="tg-state-loading" class="text-muted">Завантаження...</div>
+
+                        <!-- Стан: не прив'язано -->
+                        <div id="tg-state-unlinked" style="display:none;">
+                            <p>Прив'яжіть Telegram-акаунт, щоб отримувати сповіщення про замовлення.</p>
+                            <button id="btn-telegram-link" class="btn btn-primary" onclick="generateTelegramLink()">
+                                Прив'язати Telegram
+                            </button>
+                            <div id="telegram-deep-link-section" style="display:none; margin-top:12px;">
+                                <p class="text-muted" style="font-size:0.9em;">
+                                    Посилання діє 15 хвилин. Натисніть — Telegram відкриється і бот прив'яже акаунт автоматично.
+                                </p>
+                                <a id="telegram-open-bot" href="#" target="_blank" class="btn btn-success">
+                                    Відкрити бота в Telegram
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Стан: прив'язано -->
+                        <div id="tg-state-linked" style="display:none;">
+                            <p class="text-success">Telegram-акаунт прив'язано.</p>
+                            <button class="btn btn-outline-danger btn-sm" onclick="unlinkTelegram()">
+                                Відв'язати
+                            </button>
+                        </div>
+
+                        <div id="telegram-error" class="text-danger" style="display:none; margin-top:8px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+    function showState(state) {
+        document.getElementById('tg-state-loading').style.display = state === 'loading' ? '' : 'none';
+        document.getElementById('tg-state-unlinked').style.display = state === 'unlinked' ? '' : 'none';
+        document.getElementById('tg-state-linked').style.display = state === 'linked' ? '' : 'none';
+    }
+
+    function showTelegramError(msg) {
+        var el = document.getElementById('telegram-error');
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    function fetchJson(url, options) {
+        return fetch(url, options).then(function (r) {
+            if (!r.ok) {
+                return r.text().then(function (body) {
+                    try { throw new Error(JSON.parse(body).error || 'HTTP ' + r.status); }
+                    catch (e) { throw new Error('HTTP ' + r.status); }
+                });
+            }
+            return r.status === 204 ? null : r.json();
+        });
+    }
+
+    fetchJson('/api/telegram/link-code')
+        .then(function (data) {
+            showState(data.linked ? 'linked' : 'unlinked');
+        })
+        .catch(function () {
+            showState('unlinked');
+        });
+
+    function generateTelegramLink() {
+        var btn = document.getElementById('btn-telegram-link');
+        btn.disabled = true;
+        btn.textContent = 'Генерація...';
+
+        fetchJson('/api/telegram/link-code', { method: 'POST' })
+            .then(function (data) {
+                document.getElementById('telegram-open-bot').href = data.deepLink;
+                document.getElementById('telegram-deep-link-section').style.display = 'block';
+                btn.style.display = 'none';
+            })
+            .catch(function (err) {
+                showTelegramError(err.message || 'Невідома помилка. Спробуйте пізніше.');
+                btn.disabled = false;
+                btn.textContent = 'Прив\'язати Telegram';
+            });
+    }
+
+    function unlinkTelegram() {
+        fetchJson('/api/telegram/link-code', { method: 'DELETE' })
+            .then(function () {
+                showState('unlinked');
+                document.getElementById('telegram-deep-link-section').style.display = 'none';
+                var btn = document.getElementById('btn-telegram-link');
+                btn.disabled = false;
+                btn.style.display = '';
+                btn.textContent = 'Прив\'язати Telegram';
+            })
+            .catch(function (err) {
+                showTelegramError(err.message || 'Помилка відв\'язки. Спробуйте пізніше.');
+            });
+    }
+</script>
 
