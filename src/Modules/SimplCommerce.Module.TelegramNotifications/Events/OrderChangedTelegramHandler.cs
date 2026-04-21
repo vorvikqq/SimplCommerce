@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,7 +31,8 @@ namespace SimplCommerce.Module.TelegramNotifications.Events
         {
             try
             {
-                var link = _linkRepository.Query().FirstOrDefault(x => x.UserId == notification.UserId);
+                var customerId = notification.Order.CustomerId;
+                var link = _linkRepository.Query().FirstOrDefault(x => x.UserId == customerId);
 
                 if (link == null)
                 {
