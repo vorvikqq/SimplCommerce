@@ -118,8 +118,9 @@ SimplCommerce.Module.TelegramNotifications/
 │
 ├── Areas/TelegramNotifications/
 │   ├── Controllers/
-│   │   ├── TelegramSettingsApiController.cs    # GET/PUT api/telegram/settings
-│   │   └── TelegramUserLinkApiController.cs    # CRUD api/telegram/user-links
+│   │   ├── TelegramSettingsApiController.cs    # GET/PUT api/telegram/settings (admin)
+│   │   ├── TelegramUserLinkApiController.cs    # CRUD api/telegram/user-links (admin)
+│   │   └── TelegramLinkApiController.cs        # POST api/telegram/link-code (user)
 │   └── ViewModels/
 │       ├── TelegramSettingsForm.cs
 │       └── TelegramUserLinkForm.cs
@@ -160,7 +161,9 @@ public class TelegramUserLink : EntityBase
 
 **`TelegramNotificationService`** — єдина точка відправки повідомлень у Telegram. Всі інші компоненти використовують тільки його.
 
-Важлива особливість: токен читається з бази **при кожному виклику**. Якщо адмін змінить токен в адмінпанелі — зміна набуде чинності негайно, без перезапуску додатку.
+Токен кешується в `IMemoryCache` на 5 хвилин — БД не читається при кожному виклику. `IHttpClientFactory` керує пулом `HttpMessageHandler`, що запобігає вичерпанню сокетів при великому навантаженні. Помилки Telegram API (недоступність сервісу, невалідний токен) перехоплюються локально і логуються — виключення не поширюється в основний застосунок.
+
+Коли адмін зберігає новий токен через `TelegramSettingsApiController`, кеш інвалідується одразу — наступний виклик підхопить актуальне значення з БД.
 
 ---
 
@@ -174,7 +177,7 @@ public class TelegramUserLink : EntityBase
 
 **`OrderChangedTelegramHandler`** — підписується на `OrderChanged`:
 
-Обидва обробники реалізують патерн **"best effort notification"**: якщо щось пішло не так (ChatId не знайдено, токен порожній) — це не впливає на основний бізнес-процес, замовлення вже створено або змінено успішно.
+Обидва обробники реалізують патерн **"best effort notification"**: весь код `Handle()` загорнуто в `try-catch` — будь-яке виключення (недоступність Telegram API, невалідний токен, помилка БД) логується і поглинається локально. Основний бізнес-процес не переривається: замовлення вже створено або змінено до моменту виклику обробника.
 
 ---
 
@@ -182,22 +185,37 @@ public class TelegramUserLink : EntityBase
 
 **`TelegramPollingService`** — фоновий сервіс (`BackgroundService`), який дозволяє клієнтам самостійно прив'язати свій Telegram до акаунту на сайті.
 
+#### Кешування токена
+
+Токен читається з БД лише при кеш-міс (раз на 5 хвилин). При відповіді Telegram API з кодом `401` (невалідний або відкликаний токен) кеш інвалідується примусово — наступна ітерація перечитає актуальний токен з БД. `IHttpClientFactory` передається в `TelegramBotClient` щоб уникнути вичерпання сокетів.
+
 #### Механізм offset
 
 Telegram зберігає всі повідомлення, які надходили боту. `offset` — це механізм щоб не отримувати одні й ті самі повідомлення повторно. Після обробки повідомлення з `update_id = 42` встановлюємо `offset = 43`, і наступний запит поверне тільки нові повідомлення.
 
+#### Схема прив'язки акаунту
+
+Прив'язка відбувається через одноразовий код, а не через email. Це виключає атаку, коли зловмисник міг вписати чужий email і отримувати чужі сповіщення.
+
+Флоу:
+1. Авторизований користувач натискає «Прив'язати Telegram» на сторінці профілю
+2. `TelegramLinkApiController` генерує криптографічно випадковий 8-символьний код і зберігає `{ код → userId }` в `IMemoryCache` на 15 хвилин
+3. Користувач отримує deep link `https://t.me/<bot>?start=<код>` і натискає його
+4. Telegram автоматично відправляє боту `/start <код>`
+5. Polling отримує повідомлення, знаходить код в кеші, прив'язує акаунт і видаляє код — він стає недійсним одразу після першого використання
+
 ### 5.5 REST API
 
-Два контролери, обидва доступні виключно для ролі `admin`.
+Три контролери. Два адміністраторські, один користувацький.
 
-**`TelegramSettingsApiController`** — `api/telegram/settings`
+**`TelegramSettingsApiController`** — `api/telegram/settings` _(тільки `admin`)_
 
-| Метод | Дія                                                            |
-| ----- | -------------------------------------------------------------- |
-| `GET` | Повертає поточний BotToken з таблиці `AppSetting`              |
-| `PUT` | Зберігає новий BotToken (upsert — створює запис якщо не існує) |
+| Метод | Дія                                                                                   |
+| ----- | ------------------------------------------------------------------------------------- |
+| `GET` | Повертає поточний BotToken з таблиці `AppSetting`                                     |
+| `PUT` | Зберігає новий BotToken (upsert — створює запис якщо не існує), інвалідує кеш токена |
 
-**`TelegramUserLinkApiController`** — `api/telegram/user-links`
+**`TelegramUserLinkApiController`** — `api/telegram/user-links` _(тільки `admin`)_
 
 | Метод              | Дія                                                                    |
 | ------------------ | ---------------------------------------------------------------------- |
@@ -205,9 +223,17 @@ Telegram зберігає всі повідомлення, які надходи
 | `POST`             | Додає або оновлює зв'язок (upsert по UserId)                           |
 | `DELETE /{userId}` | Видаляє зв'язок за UserId                                              |
 
+**`TelegramLinkApiController`** — `api/telegram/link-code` _(будь-який авторизований користувач)_
+
+| Метод  | Дія                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------- |
+| `POST` | Генерує одноразовий код прив'язки, повертає `{ deepLink }` у вигляді `https://t.me/<bot>?start=<код>` |
+
 ---
 
-### 5.6 Адміністративний UI
+### 5.6 UI
+
+#### Адміністративна панель
 
 Angular 1.6 SPA, інтегрована в існуючу адмінпанель SimplCommerce.
 
@@ -219,6 +245,10 @@ Angular 1.6 SPA, інтегрована в існуючу адмінпанель
 Обидві сторінки доступні через меню **System → Telegram Settings** та **System → Telegram User Links**.
 
 **Таблиця user-links** відображає: User ID, Full Name, Email, Telegram Chat ID, кнопку видалення.
+
+#### Профіль користувача (Account Dashboard)
+
+На сторінці `/user/manage` додано картку **«Telegram сповіщення»**. Користувач натискає кнопку «Прив'язати Telegram» — браузер викликає `POST /api/telegram/link-code` і отримує deep link. Кнопка замінюється на посилання «Відкрити бота в Telegram», яке веде на `https://t.me/<bot>?start=<код>`. Після переходу Telegram відкривається автоматично і прив'язка завершується без жодних додаткових дій з боку користувача.
 
 ---
 
